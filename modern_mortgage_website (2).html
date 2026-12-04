@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Apex Financial - Modern Home Loans & Mortgages</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter & Plus Jakarta Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for Mortgage Breakdown Visualizer -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#0B192C',
+                            900: '#030712',
+                            primary: '#0F2C59',
+                            dark: '#081427'
+                        },
+                        teal: {
+                            accent: '#00B4D8',
+                            hover: '#0096C7',
+                            light: '#E0F7FA'
+                        },
+                        slate: {
+                            lightBg: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Customizations & Mobile Fixes */
+        html, body {
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at top right, rgba(0, 180, 216, 0.18), transparent 60%),
+                        linear-gradient(135deg, #081427 0%, #0F2C59 100%);
+        }
+        /* Touch-optimized Range Inputs */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #00B4D8;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 180, 216, 0.6);
+            border: 2px solid white;
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #00B4D8;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 180, 216, 0.6);
+            border: 2px solid white;
+        }
+        /* Mobile Active State Feedbacks */
+        .touch-active:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-slate-lightBg text-slate-800 font-sans antialiased selection:bg-teal-accent selection:text-white pb-20 md:pb-0">
+
+    <!-- NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-navy-dark/95 backdrop-blur-md border-b border-slate-700/50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <a href="#" class="flex items-center space-x-2 group">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-teal-accent to-blue-600 flex items-center justify-center text-white shadow-lg shadow-teal-accent/20">
+                            <i class="fa-solid text-lg sm:text-xl fa-house-chimney-window"></i>
+                        </div>
+                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-white">APEX<span class="text-teal-accent">MORTGAGE</span></span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex space-x-8 text-sm font-medium text-slate-300">
+                    <a href="#home" class="hover:text-teal-accent transition-colors py-2">Home</a>
+                    <a href="#calculator" class="hover:text-teal-accent transition-colors py-2">Calculator</a>
+                    <a href="#loans" class="hover:text-teal-accent transition-colors py-2">Loan Options</a>
+                    <a href="#process" class="hover:text-teal-accent transition-colors py-2">How It Works</a>
+                    <a href="#faq" class="hover:text-teal-accent transition-colors py-2">FAQ</a>
+                </nav>
+
+                <!-- Action Button & Mobile Menu Toggle -->
+                <div class="flex items-center space-x-3">
+                    <a href="#pre-approve" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full font-semibold text-sm text-navy-dark bg-teal-accent hover:bg-teal-hover transition-all duration-200 shadow-md shadow-teal-accent/20">
+                        <i class="fa-solid fa-bolt mr-2"></i> Get Pre-Approved
+                    </a>
+                    <!-- Enhanced Mobile Menu Toggle (48px tap target) -->
+                    <button id="mobile-menu-btn" class="md:hidden min-w-[48px] min-h-[48px] flex items-center justify-center text-slate-200 hover:text-white rounded-lg focus:outline-none focus:bg-slate-800/60" aria-label="Toggle Navigation Menu">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-navy-dark border-b border-slate-700/60 px-4 pt-3 pb-6 space-y-2 shadow-2xl animate-fade-in">
+            <a href="#home" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-white hover:bg-slate-800/80 active:bg-slate-800">Home</a>
+            <a href="#calculator" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-300 hover:bg-slate-800/80 active:bg-slate-800">Mortgage Calculator</a>
+            <a href="#loans" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-300 hover:bg-slate-800/80 active:bg-slate-800">Loan Options</a>
+            <a href="#process" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-300 hover:bg-slate-800/80 active:bg-slate-800">How It Works</a>
+            <a href="#faq" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-300 hover:bg-slate-800/80 active:bg-slate-800">FAQ</a>
+            <a href="#pre-approve" class="mobile-link block text-center py-3.5 px-4 rounded-xl font-bold text-navy-dark bg-teal-accent hover:bg-teal-hover mt-3 shadow-md">Get Pre-Approved Now</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative hero-gradient text-white pt-8 pb-16 lg:pt-20 lg:pb-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                
+                <!-- Hero Left Column -->
+                <div class="lg:col-span-7 space-y-5 sm:space-y-8 text-center lg:text-left">
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-teal-accent/15 border border-teal-accent/40 text-teal-accent text-xs sm:text-sm font-semibold tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-teal-accent animate-ping"></span>
+                        <span>Lowest Rate Guarantee of the Season</span>
+                    </div>
+
+                    <h1 class="font-heading font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-tight">
+                        Your Dream Home Starts With <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-accent to-blue-400">Smarter Financing.</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-base sm:text-xl max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Fast digital pre-approvals, competitive low rates, and dedicated mortgage specialists guiding you home in as little as 14 days.
+                    </p>
+
+                    <!-- Trust Badges (Stacked 3-column mobile optimized grid) -->
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4 pt-4 border-t border-slate-700/60 max-w-xl mx-auto lg:mx-0">
+                        <div class="flex flex-col sm:flex-row items-center text-center sm:text-left sm:space-x-3 p-2 rounded-xl bg-slate-800/40 sm:bg-transparent">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-slate-800 flex items-center justify-center text-teal-accent text-sm sm:text-lg mb-1 sm:mb-0">
+                                <i class="fa-solid fa-percent"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs sm:text-sm text-white">Low Rates</h4>
+                                <p class="text-[10px] sm:text-xs text-slate-400">From 5.85%</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center text-center sm:text-left sm:space-x-3 p-2 rounded-xl bg-slate-800/40 sm:bg-transparent">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-slate-800 flex items-center justify-center text-teal-accent text-sm sm:text-lg mb-1 sm:mb-0">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs sm:text-sm text-white">Fast Approval</h4>
+                                <p class="text-[10px] sm:text-xs text-slate-400">24h Digital</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center text-center sm:text-left sm:space-x-3 p-2 rounded-xl bg-slate-800/40 sm:bg-transparent">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-slate-800 flex items-center justify-center text-teal-accent text-sm sm:text-lg mb-1 sm:mb-0">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs sm:text-sm text-white">Licensed</h4>
+                                <p class="text-[10px] sm:text-xs text-slate-400">Equal Housing</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Quick Lead Form Column -->
+                <div class="lg:col-span-5" id="pre-approve">
+                    <div class="glass-card rounded-2xl p-5 sm:p-8 text-slate-900 shadow-2xl shadow-black/40">
+                        <div class="mb-5 text-center lg:text-left">
+                            <h3 class="font-heading font-bold text-xl sm:text-2xl text-navy-primary">Get Pre-Approved Today</h3>
+                            <p class="text-slate-500 text-xs sm:text-sm mt-1">Free instant rate quote with zero impact on credit score.</p>
+                        </div>
+
+                        <form id="hero-lead-form" onsubmit="handleLeadSubmit(event)" class="space-y-3.5 sm:space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Loan Goal</label>
+                                <select class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-accent outline-none text-sm font-medium bg-white">
+                                    <option>Purchase a New Home</option>
+                                    <option>Refinance Existing Loan</option>
+                                    <option>Cash-Out Refinance</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">First Name</label>
+                                    <input type="text" required placeholder="John" class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-accent outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Last Name</label>
+                                    <input type="text" required placeholder="Doe" class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-accent outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Email Address</label>
+                                <input type="email" required placeholder="john@example.com" class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-accent outline-none text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Phone Number</label>
+                                <input type="tel" required placeholder="(555) 000-0000" class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-accent outline-none text-sm">
+                            </div>
+
+                            <button type="submit" class="w-full min-h-[50px] py-3.5 rounded-xl font-heading font-bold text-white bg-navy-primary hover:bg-navy-dark active:scale-[0.99] transition-all shadow-lg flex items-center justify-center space-x-2 group">
+                                <span>Check My Rates Now</span>
+                                <i class="fa-solid fa-arrow-right text-teal-accent group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                            <p class="text-[11px] text-center text-slate-400">By submitting, you agree to our terms & privacy policy.</p>
+                        </form>
+
+                        <div id="lead-success-msg" class="hidden text-center py-8 space-y-3">
+                            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <h4 class="font-heading font-bold text-xl text-navy-primary">Pre-Approval Started!</h4>
+                            <p class="text-sm text-slate-600">Thank you! One of our senior mortgage advisors will reach out in under 15 minutes.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE MORTGAGE CALCULATOR -->
+    <section id="calculator" class="py-12 sm:py-20 -mt-6 sm:-mt-10 relative z-20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/80 p-5 sm:p-10 lg:p-12">
+                
+                <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+                    <span class="text-teal-accent font-semibold text-xs sm:text-sm uppercase tracking-wider">Financial Planning</span>
+                    <h2 class="font-heading font-bold text-2xl sm:text-4xl text-navy-primary mt-1">Mortgage Calculator</h2>
+                    <p class="text-slate-500 text-xs sm:text-base mt-1.5">Adjust home parameters to immediately estimate your monthly payments.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                    
+                    <!-- Controls Column -->
+                    <div class="lg:col-span-7 space-y-6">
+                        
+                        <!-- Home Price Input -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="font-semibold text-xs sm:text-sm text-slate-700">Home Price</label>
+                                <span class="font-heading font-bold text-lg sm:text-xl text-navy-primary" id="homePriceVal">$400,000</span>
+                            </div>
+                            <input type="range" id="homePrice" min="100000" max="2000000" step="10000" value="400000">
+                        </div>
+
+                        <!-- Down Payment Input -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label class="font-semibold text-xs sm:text-sm text-slate-700">Down Payment</label>
+                                <span class="font-bold text-slate-800 text-xs sm:text-sm" id="downPaymentPercentVal">20%</span>
+                            </div>
+                            <input type="range" id="downPaymentPercent" min="0" max="50" step="1" value="20">
+                            <div class="relative pt-1">
+                                <span class="absolute left-3 top-3.5 text-slate-400 font-semibold text-sm">$</span>
+                                <input type="number" id="downPaymentAmount" value="80000" class="w-full pl-8 pr-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 font-bold text-slate-800 text-sm focus:ring-2 focus:ring-teal-accent outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Interest Rate & Term -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="font-semibold text-xs sm:text-sm text-slate-700">Interest Rate</label>
+                                    <span class="font-heading font-bold text-navy-primary text-sm sm:text-base" id="interestRateVal">6.5%</span>
+                                </div>
+                                <input type="range" id="interestRate" min="2.0" max="12.0" step="0.1" value="6.5">
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <label class="block font-semibold text-xs sm:text-sm text-slate-700 mb-2">Loan Term</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button type="button" onclick="setLoanTerm(15)" class="term-btn min-h-[44px] py-2 text-xs font-bold rounded-xl border border-slate-300 hover:border-navy-primary text-slate-600 transition-all touch-active" data-term="15">15 Yrs</button>
+                                    <button type="button" onclick="setLoanTerm(20)" class="term-btn min-h-[44px] py-2 text-xs font-bold rounded-lg border border-slate-300 hover:border-navy-primary text-slate-600 transition-all touch-active" data-term="20">20 Yrs</button>
+                                    <button type="button" onclick="setLoanTerm(30)" class="term-btn active bg-navy-primary text-white min-h-[44px] py-2 text-xs font-bold rounded-xl border border-navy-primary transition-all touch-active" data-term="30">30 Yrs</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Extra Costs Inputs -->
+                        <div class="pt-2 grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] sm:text-xs font-semibold text-slate-500 mb-1">Property Tax (%/yr)</label>
+                                <input type="number" id="propertyTaxRate" value="1.2" step="0.1" class="w-full px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] sm:text-xs font-semibold text-slate-500 mb-1">Insurance ($/yr)</label>
+                                <input type="number" id="homeInsurance" value="1400" step="50" class="w-full px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Calculator Summary & Chart -->
+                    <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 sm:p-8 border border-slate-200 flex flex-col justify-between h-full">
+                        <div>
+                            <div class="text-center mb-4 sm:mb-6">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimated Monthly Payment</span>
+                                <div class="font-heading font-extrabold text-3xl sm:text-5xl text-navy-primary mt-1" id="monthlyTotalDisplay">$2,410</div>
+                            </div>
+
+                            <!-- Chart Canvas Container -->
+                            <div class="relative w-40 h-40 sm:w-48 sm:h-48 mx-auto mb-4 sm:mb-6">
+                                <canvas id="paymentChart"></canvas>
+                            </div>
+
+                            <!-- Breakdown Legend -->
+                            <div class="space-y-2.5 text-xs sm:text-sm">
+                                <div class="flex justify-between items-center text-slate-600">
+                                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-navy-primary mr-2"></span> Principal & Interest</span>
+                                    <span class="font-bold text-slate-800" id="piAmount">$2,022</span>
+                                </div>
+                                <div class="flex justify-between items-center text-slate-600">
+                                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-teal-accent mr-2"></span> Property Taxes</span>
+                                    <span class="font-bold text-slate-800" id="taxAmount">$400</span>
+                                </div>
+                                <div class="flex justify-between items-center text-slate-600">
+                                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-400 mr-2"></span> Home Insurance</span>
+                                    <span class="font-bold text-slate-800" id="insuranceAmount">$117</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="#pre-approve" class="w-full mt-6 py-3.5 px-4 rounded-xl font-bold text-center text-white bg-teal-accent hover:bg-teal-hover transition-colors shadow-md block min-h-[48px] flex items-center justify-center">
+                            Apply For This Rate
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- LOAN PRODUCTS SECTION -->
+    <section id="loans" class="py-12 sm:py-20 bg-slate-lightBg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+                <span class="text-teal-accent font-semibold text-xs sm:text-sm uppercase tracking-wider">Tailored Solutions</span>
+                <h2 class="font-heading font-bold text-2xl sm:text-4xl text-navy-primary mt-1">Loan Programs Designed For You</h2>
+                <p class="text-slate-500 text-xs sm:text-base mt-2">Whether buying your first starter home or refinancing, we have the ideal option.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Cards remain touch friendly with clear CTAs -->
+                <!-- Card 1: Conventional -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-navy-primary/10 text-navy-primary flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:bg-navy-primary group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-house-lock"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-xl sm:text-2xl text-navy-primary mb-2">Conventional Loans</h3>
+                        <p class="text-slate-500 text-xs sm:text-sm mb-5 leading-relaxed">Standard mortgage option featuring predictable fixed monthly payments over 15 to 30 years.</p>
+                        
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Down payments as low as 3%</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Cancel PMI after 20% equity</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Competitive interest rates</li>
+                        </ul>
+                    </div>
+                    <a href="#pre-approve" class="inline-flex items-center min-h-[44px] text-navy-primary font-bold hover:text-teal-accent transition-colors">Learn More <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                </div>
+
+                <!-- Card 2: FHA Loans -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-teal-accent/10 text-teal-accent flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:bg-teal-accent group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-xl sm:text-2xl text-navy-primary mb-2">FHA Loans</h3>
+                        <p class="text-slate-500 text-xs sm:text-sm mb-5 leading-relaxed">Government-backed mortgages crafted specifically for first-time buyers and flexible credit profiles.</p>
+                        
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> As little as 3.5% down payment</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Lenient credit score requirements</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Flexible debt guidelines</li>
+                        </ul>
+                    </div>
+                    <a href="#pre-approve" class="inline-flex items-center min-h-[44px] text-navy-primary font-bold hover:text-teal-accent transition-colors">Learn More <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                </div>
+
+                <!-- Card 3: VA Loans -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-xl sm:text-2xl text-navy-primary mb-2">VA Loans</h3>
+                        <p class="text-slate-500 text-xs sm:text-sm mb-5 leading-relaxed">Exclusive zero-down mortgage options for active-duty military personnel and veterans.</p>
+                        
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> 0% down payment required</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> No ongoing mortgage insurance</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Discounted interest rates</li>
+                        </ul>
+                    </div>
+                    <a href="#pre-approve" class="inline-flex items-center min-h-[44px] text-navy-primary font-bold hover:text-teal-accent transition-colors">Learn More <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                </div>
+
+                <!-- Card 4: Refinancing -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-xl sm:text-2xl text-navy-primary mb-2">Refinancing</h3>
+                        <p class="text-slate-500 text-xs sm:text-sm mb-5 leading-relaxed">Lower your monthly payment, shorten your mortgage term, or tap into your home's equity.</p>
+                        
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Rate and term reductions</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Cash-out options</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Streamlined fast closing</li>
+                        </ul>
+                    </div>
+                    <a href="#pre-approve" class="inline-flex items-center min-h-[44px] text-navy-primary font-bold hover:text-teal-accent transition-colors">Learn More <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                </div>
+
+                <!-- Card 5: Jumbo Loans -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-xl sm:text-2xl text-navy-primary mb-2">Jumbo Loans</h3>
+                        <p class="text-slate-500 text-xs sm:text-sm mb-5 leading-relaxed">Specialized financing solutions for high-value properties exceeding conforming limits.</p>
+                        
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> High loan amounts up to $3M+</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Competitive luxury home rates</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Fixed or ARM terms</li>
+                        </ul>
+                    </div>
+                    <a href="#pre-approve" class="inline-flex items-center min-h-[44px] text-navy-primary font-bold hover:text-teal-accent transition-colors">Learn More <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                </div>
+
+                <!-- Card 6: USDA Loans -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-tree"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-xl sm:text-2xl text-navy-primary mb-2">USDA Rural Loans</h3>
+                        <p class="text-slate-500 text-xs sm:text-sm mb-5 leading-relaxed">Government-backed loans for properties in designated rural and suburban communities.</p>
+                        
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> 0% down payment required</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Discounted mortgage insurance</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-teal-accent mr-2.5"></i> Low interest rates</li>
+                        </ul>
+                    </div>
+                    <a href="#pre-approve" class="inline-flex items-center min-h-[44px] text-navy-primary font-bold hover:text-teal-accent transition-colors">Learn More <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS / PROCESS ROADMAP -->
+    <section id="process" class="py-20 bg-navy-dark text-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-teal-accent font-semibold text-sm uppercase tracking-wider">Streamlined Journey</span>
+                <h2 class="font-heading font-bold text-3xl sm:text-4xl mt-2">4 Simple Steps to Homeownership</h2>
+                <p class="text-slate-400 mt-2">We've eliminated paperwork stress with an intuitive 100% digital process.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+                
+                <!-- Step 1 -->
+                <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700/60 relative flex flex-col items-start hover:border-teal-accent/50 transition-colors">
+                    <span class="font-heading font-black text-5xl text-slate-700/60 absolute top-4 right-6">01</span>
+                    <div class="w-12 h-12 rounded-xl bg-teal-accent/20 text-teal-accent flex items-center justify-center text-xl font-bold mb-6">
+                        <i class="fa-solid fa-laptop-file"></i>
+                    </div>
+                    <h4 class="font-heading font-bold text-xl mb-2">Apply Online</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed">Complete our simple 5-minute digital pre-approval application anytime, anywhere.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700/60 relative flex flex-col items-start hover:border-teal-accent/50 transition-colors">
+                    <span class="font-heading font-black text-5xl text-slate-700/60 absolute top-4 right-6">02</span>
+                    <div class="w-12 h-12 rounded-xl bg-teal-accent/20 text-teal-accent flex items-center justify-center text-xl font-bold mb-6">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                    </div>
+                    <h4 class="font-heading font-bold text-xl mb-2">Get Pre-Approved</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed">Receive your official pre-approval letter to shop for your dream home with confidence.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700/60 relative flex flex-col items-start hover:border-teal-accent/50 transition-colors">
+                    <span class="font-heading font-black text-5xl text-slate-700/60 absolute top-4 right-6">03</span>
+                    <div class="w-12 h-12 rounded-xl bg-teal-accent/20 text-teal-accent flex items-center justify-center text-xl font-bold mb-6">
+                        <i class="fa-solid fa-magnifying-glass-dollar"></i>
+                    </div>
+                    <h4 class="font-heading font-bold text-xl mb-2">Home Appraisal</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed">We process your property appraisal and finalize loan underwriting seamlessly.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700/60 relative flex flex-col items-start hover:border-teal-accent/50 transition-colors">
+                    <span class="font-heading font-black text-5xl text-slate-700/60 absolute top-4 right-6">04</span>
+                    <div class="w-12 h-12 rounded-xl bg-teal-accent/20 text-teal-accent flex items-center justify-center text-xl font-bold mb-6">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <h4 class="font-heading font-bold text-xl mb-2">Close & Get Keys</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed">Sign documents digitally or in-person and step into your new home hassle-free.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section class="py-20 bg-slate-lightBg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-teal-accent font-semibold text-sm uppercase tracking-wider">Client Stories</span>
+                <h2 class="font-heading font-bold text-3xl sm:text-4xl text-navy-primary mt-2">Loved by Homeowners Everywhere</h2>
+                <p class="text-slate-500 mt-2">See why hundreds of families trust Apex Mortgage to finance their homes.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Testimonial 1 -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex text-amber-400 space-x-1">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 text-sm italic">"As first-time home buyers, we were terrified of the process. Apex made everything clear, saved us thousands on interest, and closed our loan in just 12 days!"</p>
+                    <div class="flex items-center space-x-3 pt-4 border-t border-slate-100">
+                        <div class="w-10 h-10 rounded-full bg-teal-accent/20 text-navy-primary font-bold flex items-center justify-center">
+                            MS
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-sm text-navy-primary">Marcus & Sarah T.</h5>
+                            <p class="text-xs text-slate-400">First-Time Buyers, Austin TX</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex text-amber-400 space-x-1">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 text-sm italic">"Refinancing with Apex reduced my monthly payment by $340 per month. The online portal allowed me to upload documents in minutes."</p>
+                    <div class="flex items-center space-x-3 pt-4 border-t border-slate-100">
+                        <div class="w-10 h-10 rounded-full bg-teal-accent/20 text-navy-primary font-bold flex items-center justify-center">
+                            DR
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-sm text-navy-primary">David R.</h5>
+                            <p class="text-xs text-slate-400">Refinance Client, Denver CO</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex text-amber-400 space-x-1">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 text-sm italic">"The transparency was unmatched. No hidden lender fees, and the loan officer answered every single question I had during weekends."</p>
+                    <div class="flex items-center space-x-3 pt-4 border-t border-slate-100">
+                        <div class="w-10 h-10 rounded-full bg-teal-accent/20 text-navy-primary font-bold flex items-center justify-center">
+                            EL
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-sm text-navy-primary">Elena L.</h5>
+                            <p class="text-xs text-slate-400">Jumbo Loan Buyer, Miami FL</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ ACCORDION SECTION -->
+    <section id="faq" class="py-12 sm:py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-16">
+                <span class="text-teal-accent font-semibold text-xs sm:text-sm uppercase tracking-wider">Got Questions?</span>
+                <h2 class="font-heading font-bold text-2xl sm:text-4xl text-navy-primary mt-1">Frequently Asked Questions</h2>
+            </div>
+
+            <div class="space-y-3 sm:space-y-4" id="faq-accordion">
+                
+                <!-- FAQ Item 1 -->
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <button class="faq-btn w-full px-5 py-4 sm:py-5 text-left font-heading font-bold text-base sm:text-lg text-navy-primary flex justify-between items-center focus:outline-none hover:bg-slate-50 min-h-[52px]">
+                        <span>What credit score do I need?</span>
+                        <i class="fa-solid fa-chevron-down text-teal-accent transition-transform duration-200 ml-2 flex-shrink-0"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5 text-slate-600 text-xs sm:text-sm leading-relaxed">
+                        Conventional loans generally require a minimum credit score of 620. Government-backed FHA loans accept scores down to 580 with a 3.5% down payment.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <button class="faq-btn w-full px-5 py-4 sm:py-5 text-left font-heading font-bold text-base sm:text-lg text-navy-primary flex justify-between items-center focus:outline-none hover:bg-slate-50 min-h-[52px]">
+                        <span>How much down payment is required?</span>
+                        <i class="fa-solid fa-chevron-down text-teal-accent transition-transform duration-200 ml-2 flex-shrink-0"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5 text-slate-600 text-xs sm:text-sm leading-relaxed">
+                        While 20% down eliminates Private Mortgage Insurance (PMI), standard conventional loans start at 3% down, FHA at 3.5%, and VA/USDA loans offer 0% down for eligible candidates.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <button class="faq-btn w-full px-5 py-4 sm:py-5 text-left font-heading font-bold text-base sm:text-lg text-navy-primary flex justify-between items-center focus:outline-none hover:bg-slate-50 min-h-[52px]">
+                        <span>Pre-Qualification vs Pre-Approval?</span>
+                        <i class="fa-solid fa-chevron-down text-teal-accent transition-transform duration-200 ml-2 flex-shrink-0"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5 text-slate-600 text-xs sm:text-sm leading-relaxed">
+                        Pre-qualification provides an estimate based on self-reported data. Pre-approval involves verified financial records, granting an official letter that makes your offer binding and competitive.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- MOBILE-ONLY FLOATING ACTION BAR FOR HIGH CONVERSION -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-navy-dark/95 backdrop-blur-md border-t border-slate-700/60 p-3 md:hidden">
+        <div class="grid grid-cols-2 gap-3">
+            <a href="tel:18005552739" class="min-h-[48px] rounded-xl border border-slate-600 text-white font-semibold text-xs flex items-center justify-center space-x-2 active:bg-slate-800">
+                <i class="fa-solid fa-phone text-teal-accent"></i>
+                <span>Call Advisor</span>
+            </a>
+            <a href="#pre-approve" class="min-h-[48px] rounded-xl bg-teal-accent text-navy-dark font-bold text-xs flex items-center justify-center space-x-2 shadow-lg active:bg-teal-hover">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Apply Now</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- FOOTER & LEGAL DISCLAIMER -->
+    <footer class="bg-navy-dark text-slate-400 pt-12 pb-24 md:pb-12 border-t border-slate-800">
+                <!-- Col 1 -->
+                <div class="space-y-4 md:col-span-1">
+                    <a href="#" class="flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-lg bg-teal-accent flex items-center justify-center text-navy-dark font-bold text-lg">
+                            <i class="fa-solid fa-house-chimney-window"></i>
+                        </div>
+                        <span class="font-heading font-extrabold text-xl text-white">APEX<span class="text-teal-accent">MORTGAGE</span></span>
+                    </a>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Empowering homebuyers with transparent mortgage options, competitive interest rates, and seamless technology.
+                    </p>
+                    <div class="flex space-x-4 text-slate-400">
+                        <a href="#" class="hover:text-teal-accent"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" class="hover:text-teal-accent"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="hover:text-teal-accent"><i class="fa-brands fa-linkedin"></i></a>
+                        <a href="#" class="hover:text-teal-accent"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2 -->
+                <div>
+                    <h5 class="font-heading font-bold text-white mb-4 text-sm uppercase tracking-wider">Mortgage Products</h5>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#loans" class="hover:text-teal-accent transition-colors">Conventional Loans</a></li>
+                        <li><a href="#loans" class="hover:text-teal-accent transition-colors">FHA Mortgages</a></li>
+                        <li><a href="#loans" class="hover:text-teal-accent transition-colors">VA Military Loans</a></li>
+                        <li><a href="#loans" class="hover:text-teal-accent transition-colors">Jumbo Financing</a></li>
+                        <li><a href="#loans" class="hover:text-teal-accent transition-colors">Refinance Rates</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3 -->
+                <div>
+                    <h5 class="font-heading font-bold text-white mb-4 text-sm uppercase tracking-wider">Resources</h5>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#calculator" class="hover:text-teal-accent transition-colors">Mortgage Calculator</a></li>
+                        <li><a href="#process" class="hover:text-teal-accent transition-colors">Approval Roadmap</a></li>
+                        <li><a href="#faq" class="hover:text-teal-accent transition-colors">Homebuyer FAQ</a></li>
+                        <li><a href="#" class="hover:text-teal-accent transition-colors">Current Rates Sheet</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4 -->
+                <div>
+                    <h5 class="font-heading font-bold text-white mb-4 text-sm uppercase tracking-wider">Contact Us</h5>
+                    <ul class="space-y-3 text-xs">
+                        <li class="flex items-center"><i class="fa-solid fa-phone text-teal-accent mr-2"></i> (800) 555-APEX</li>
+                        <li class="flex items-center"><i class="fa-solid fa-envelope text-teal-accent mr-2"></i> info@apexmortgage.com</li>
+                        <li class="flex items-start"><i class="fa-solid fa-location-dot text-teal-accent mr-2 mt-0.5"></i> 100 Financial Plaza, Suite 400<br>New York, NY 10005</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Equal Housing & Disclaimers -->
+            <div class="pt-8 border-t border-slate-800/80 text-[11px] text-slate-500 space-y-4">
+                <div class="flex items-center space-x-4">
+                    <i class="fa-solid fa-house text-2xl text-slate-400" title="Equal Housing Lender"></i>
+                    <span><strong>Equal Housing Lender.</strong> NMLS #123456. Apex Mortgage LLC. All rights reserved. Interest rates, loan terms, and programs are subject to change without notice and may vary based on applicant creditworthiness and location.</span>
+                </div>
+                <div class="flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 pt-4 border-t border-slate-800/40">
+                    <p>&copy; 2026 Apex Mortgage LLC. All rights reserved.</p>
+                    <div class="flex space-x-4 mt-2 sm:mt-0">
+                        <a href="#" class="hover:text-slate-300">Privacy Policy</a>
+                        <a href="#" class="hover:text-slate-300">Terms of Service</a>
+                        <a href="#" class="hover:text-slate-300">Licensing Info</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT -->
+    <script>
+        // --- State Management ---
+        let selectedTerm = 30;
+        let chartInstance = null;
+
+        // --- DOM Elements ---
+        const homePriceInput = document.getElementById('homePrice');
+        const homePriceVal = document.getElementById('homePriceVal');
+        
+        const downPaymentPercentInput = document.getElementById('downPaymentPercent');
+        const downPaymentPercentVal = document.getElementById('downPaymentPercentVal');
+        const downPaymentAmountInput = document.getElementById('downPaymentAmount');
+
+        const interestRateInput = document.getElementById('interestRate');
+        const interestRateVal = document.getElementById('interestRateVal');
+
+        const propertyTaxRateInput = document.getElementById('propertyTaxRate');
+        const homeInsuranceInput = document.getElementById('homeInsurance');
+
+        const monthlyTotalDisplay = document.getElementById('monthlyTotalDisplay');
+        const piAmountDisplay = document.getElementById('piAmount');
+        const taxAmountDisplay = document.getElementById('taxAmount');
+        const insuranceAmountDisplay = document.getElementById('insuranceAmount');
+
+        // --- Mobile Menu Toggle ---
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // --- Term Selection ---
+        function setLoanTerm(years) {
+            selectedTerm = years;
+            document.querySelectorAll('.term-btn').forEach(btn => {
+                if (parseInt(btn.getAttribute('data-term')) === years) {
+                    btn.classList.add('bg-navy-primary', 'text-white', 'border-navy-primary');
+                    btn.classList.remove('text-slate-600', 'border-slate-300');
+                } else {
+                    btn.classList.remove('bg-navy-primary', 'text-white', 'border-navy-primary');
+                    btn.classList.add('text-slate-600', 'border-slate-300');
+                }
+            });
+            calculateMortgage();
+        }
+
+        // --- Dynamic Calculations ---
+        function calculateMortgage() {
+            const homePrice = parseFloat(homePriceInput.value);
+            const downPercent = parseFloat(downPaymentPercentInput.value);
+            const downAmount = (homePrice * downPercent) / 100;
+            
+            const loanAmount = homePrice - downAmount;
+            const annualRate = parseFloat(interestRateInput.value) / 100;
+            const monthlyRate = annualRate / 12;
+            const totalPayments = selectedTerm * 12;
+
+            // Monthly Principal & Interest Calculation
+            let monthlyPI = 0;
+            if (monthlyRate > 0) {
+                monthlyPI = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, totalPayments)) / (Math.pow(1 + monthlyRate, totalPayments) - 1);
+            } else {
+                monthlyPI = loanAmount / totalPayments;
+            }
+
+            // Monthly Tax & Insurance Calculation
+            const annualTaxRate = parseFloat(propertyTaxRateInput.value) / 100;
+            const monthlyTax = (homePrice * annualTaxRate) / 12;
+            const monthlyInsurance = parseFloat(homeInsuranceInput.value) / 12;
+
+            const totalMonthly = monthlyPI + monthlyTax + monthlyInsurance;
+
+            // UI Label Updates
+            homePriceVal.textContent = '$' + homePrice.toLocaleString();
+            downPaymentPercentVal.textContent = downPercent + '%';
+            downPaymentAmountInput.value = Math.round(downAmount);
+            interestRateVal.textContent = interestRateInput.value + '%';
+
+            monthlyTotalDisplay.textContent = '$' + Math.round(totalMonthly).toLocaleString();
+            piAmountDisplay.textContent = '$' + Math.round(monthlyPI).toLocaleString();
+            taxAmountDisplay.textContent = '$' + Math.round(monthlyTax).toLocaleString();
+            insuranceAmountDisplay.textContent = '$' + Math.round(monthlyInsurance).toLocaleString();
+
+            // Update Chart Visuals
+            updateChart(Math.round(monthlyPI), Math.round(monthlyTax), Math.round(monthlyInsurance));
+        }
+
+        // --- Chart.js Rendering ---
+        function updateChart(pi, tax, ins) {
+            const ctx = document.getElementById('paymentChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = [pi, tax, ins];
+                chartInstance.update();
+            } else {
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Principal & Interest', 'Property Taxes', 'Home Insurance'],
+                        datasets: [{
+                            data: [pi, tax, ins],
+                            backgroundColor: ['#0F2C59', '#00B4D8', '#60A5FA'],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return ' ' + context.label + ': $' + context.raw.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '75%'
+                    }
+                });
+            }
+        }
+
+        // Synchronize Down Payment Amount Input box
+        downPaymentAmountInput.addEventListener('input', (e) => {
+            const amount = parseFloat(e.target.value) || 0;
+            const price = parseFloat(homePriceInput.value);
+            let percent = (amount / price) * 100;
+            if (percent > 100) percent = 100;
+            if (percent < 0) percent = 0;
+            downPaymentPercentInput.value = percent;
+            calculateMortgage();
+        });
+
+        // Event Listeners for Sliders & Input Fields
+        homePriceInput.addEventListener('input', calculateMortgage);
+        downPaymentPercentInput.addEventListener('input', calculateMortgage);
+        interestRateInput.addEventListener('input', calculateMortgage);
+        propertyTaxRateInput.addEventListener('input', calculateMortgage);
+        homeInsuranceInput.addEventListener('input', calculateMortgage);
+
+        // --- Accordion Logic ---
+        document.querySelectorAll('.faq-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const content = button.nextElementSibling;
+                const icon = button.querySelector('i');
+
+                // Toggle visibility
+                content.classList.toggle('hidden');
+                icon.classList.toggle('rotate-180');
+            });
+        });
+
+        // --- Form Handler ---
+        function handleLeadSubmit(e) {
+            e.preventDefault();
+            document.getElementById('hero-lead-form').classList.add('hidden');
+            document.getElementById('lead-success-msg').classList.remove('hidden');
+        }
+
+        // Initialize Calculator on Page Load
+        window.onload = function() {
+            calculateMortgage();
+        }
+    </script>
+</body>
+</html>
